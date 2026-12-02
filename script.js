@@ -1,6 +1,6 @@
 // Ссылка на Google Форму для пожертвований выпускников.
 // Вставьте сюда адрес формы, например "https://forms.gle/xxxxxxxx".
-var DONATION_FORM_URL = "https://docs.google.com/forms/d/1497PJNIT2SoO__5XfG2hKeR7mnHk8UYci_Hm5zHd8w8/viewform";
+var DONATION_FORM_URL = "https://forms.gle/uWZZ3GjtfWFfyUsj9";
 
 (function () {
   var btn = document.getElementById("donate-btn");
