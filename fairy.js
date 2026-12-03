@@ -8,7 +8,7 @@
   /* блики люстры */
   var canvas = document.getElementById("glints");
   if (canvas && canvas.getContext) {
-    var ctx = canvas.getContext("2d"), dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ctx = canvas.getContext("2d"), dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     var make = function (any) {
       return { x: Math.random() * w, y: any ? Math.random() * h : h + 10, r: Math.random() * 1.6 + 0.4,
         vy: -(Math.random() * 0.25 + 0.05), vx: (Math.random() - 0.5) * 0.12, t: Math.random() * 6.3, gold: Math.random() < 0.55 };
@@ -19,6 +19,7 @@
       dots = []; for (var i = 0, n = Math.round(Math.min(80, w * h / 14000)); i < n; i++) dots.push(make(true));
     };
     var frame = function () {
+      if (scrollY > h + 80 || document.hidden) { requestAnimationFrame(frame); return; }
       ctx.clearRect(0, 0, w, h);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i]; d.t += 0.025; d.x += d.vx; d.y += d.vy;

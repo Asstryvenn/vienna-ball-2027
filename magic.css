@@ -8,8 +8,8 @@
   width: 46vmax;
   height: 46vmax;
   border-radius: 50%;
-  filter: blur(60px);
   opacity: 0.55;
+  will-change: transform;
   animation: waltz 26s ease-in-out infinite alternate;
 }
 .aura i:nth-child(1) { left: -12vmax; top: -16vmax; }
@@ -343,7 +343,7 @@ h2.waltz.danced .ch:hover { transform: translateY(-0.12em) rotate(-4deg); color:
 
 /* галерея-дуга */
 .strip { perspective: 1400px; }
-.track figure { transition: filter 0.3s; will-change: transform; }
+.track figure { will-change: transform, opacity; }
 
 /* параллакс фото */
 img.par { translate: 0 var(--py, 0); transition: translate 0.2s linear; }
@@ -373,7 +373,8 @@ img.par { translate: 0 var(--py, 0); transition: translate 0.2s linear; }
   pointer-events: none;
   z-index: 130;
   transition: width 0.3s, height 0.3s, left 0.3s, top 0.3s, background-color 0.3s;
-  mix-blend-mode: difference;
+  will-change: transform;
+  box-shadow: 0 0 0 1px rgba(13, 19, 48, 0.35);
 }
 .ring.big { width: 56px; height: 56px; left: -28px; top: -28px; background: rgba(211, 172, 99, 0.12); }
 
@@ -416,9 +417,7 @@ img.par { translate: 0 var(--py, 0); transition: translate 0.2s linear; }
     align-items: center !important;
     gap: 0.9rem !important;
     padding: 0.7rem 16px !important;
-    background: rgba(13, 19, 48, 0.82) !important;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: rgba(13, 19, 48, 0.96) !important;
     border-bottom: 1px solid rgba(184, 138, 59, 0.25);
   }
   .bar .mark, .top .mark { flex: none; font-size: 1.6rem; }

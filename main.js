@@ -20,7 +20,7 @@ var TICKET_URL = "";
   if (canvas && canvas.getContext) {
     var ctx = canvas.getContext("2d");
     var dots = [];
-    var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     var make = function (anywhere) {
       return {
@@ -46,6 +46,7 @@ var TICKET_URL = "";
     };
 
     var frame = function () {
+      if (scrollY > h + 80 || document.hidden) { if (!reduce) requestAnimationFrame(frame); return; }
       ctx.clearRect(0, 0, w, h);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];

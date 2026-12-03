@@ -133,7 +133,7 @@
 .chand .cr.big { fill: rgba(225, 235, 255, 0.9); }
 .chand .halo { animation: halo 3s ease-in-out infinite alternate; }
 @keyframes flick { from { transform: scaleY(1) scaleX(1); opacity: 0.9; } to { transform: scaleY(1.25) scaleX(0.85); opacity: 1; } }
-@keyframes twinkleCr { 0%, 100% { fill: rgba(225, 235, 255, 0.7); } 50% { fill: #fff; filter: drop-shadow(0 0 3px #fff); } }
+@keyframes twinkleCr { 0%, 100% { fill: rgba(225, 235, 255, 0.7); } 50% { fill: #fff; } }
 @keyframes halo { from { opacity: 0.55; } to { opacity: 1; } }
 .chime {
   position: absolute;
@@ -260,17 +260,16 @@
   inset: 0;
   z-index: 53;
   pointer-events: none;
-  mix-blend-mode: soft-light;
-  background:
-    radial-gradient(ellipse at 50% 120%, rgba(255, 170, 110, calc(var(--t) * 0.55)), transparent 70%),
-    linear-gradient(180deg, rgba(90, 70, 170, calc(0.25 - var(--t) * 0.2)), rgba(255, 190, 140, calc(var(--t) * 0.3)));
 }
+.dawn::before, .dawn::after { content: ""; position: absolute; inset: 0; will-change: opacity; }
+.dawn::before { background: linear-gradient(180deg, rgba(90, 70, 170, 0.07), transparent 60%); opacity: calc(1 - var(--t)); }
+.dawn::after { background: radial-gradient(ellipse at 50% 120%, rgba(255, 170, 110, 0.14), transparent 70%), linear-gradient(180deg, transparent 40%, rgba(255, 190, 140, 0.07)); opacity: var(--t); }
 
 /* ---------- 9. перо ---------- */
 .quill-wait .wd { opacity: 0; }
-.tale .wd { transition: opacity 0.5s, filter 0.5s; }
-.tale.quill-wait .wd, .tale .wd:not(.inked) { opacity: 0; filter: blur(3px); }
-.tale .wd.inked { opacity: 1; filter: none; }
+.tale .wd { transition: opacity 0.5s; }
+.tale.quill-wait .wd, .tale .wd:not(.inked) { opacity: 0; }
+.tale .wd.inked { opacity: 1; }
 .pen {
   position: absolute;
   left: 0;
@@ -298,9 +297,7 @@
   padding: 0.55rem 1rem 0.55rem 0.7rem;
   border: 1px solid rgba(211, 172, 99, 0.7);
   border-radius: 999px;
-  background: rgba(13, 19, 48, 0.85);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(13, 19, 48, 0.94);
   color: #e8ecf4;
   font: inherit;
   font-size: 0.9rem;
@@ -429,13 +426,11 @@
   max-width: none;
   object-fit: cover;
   object-position: 50% 30%;
-  filter: blur(1.5px) saturate(0.7);
+  will-change: transform;
   animation: kenburns 38s ease-in-out infinite alternate;
 }
 .bg-dark.in { opacity: 0.26; }
-.bg-dark img { mix-blend-mode: luminosity; }
 .bg-light.in { opacity: 0.12; }
-.bg-light img { filter: blur(2px) grayscale(1) sepia(0.5); }
 @keyframes kenburns { from { transform: scale(1.06) translateX(-1.5%); } to { transform: scale(1.18) translateX(1.5%); } }
 
 /* ================= комета на линии истории ================= */
@@ -593,9 +588,7 @@
 .qa {
   position: relative;
   border: 1px solid rgba(184, 138, 59, 0.45);
-  background: rgba(13, 19, 48, 0.55);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(13, 19, 48, 0.82);
   transition: border-color 0.4s, background-color 0.4s, transform 0.4s;
 }
 .qa:hover { border-color: #d3ac63; transform: translateX(4px); }

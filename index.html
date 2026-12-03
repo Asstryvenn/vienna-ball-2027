@@ -24,11 +24,48 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="main.css?v=19">
-  <link rel="stylesheet" href="magic.css?v=19">
-  <link rel="stylesheet" href="ball.css?v=19">
+  <link rel="stylesheet" href="main.css?v=20">
+  <link rel="stylesheet" href="magic.css?v=20">
+  <link rel="stylesheet" href="ball.css?v=20">
+  <style id="vb-loader-css">
+    html.vb-loading, html.vb-loading body { overflow: hidden; }
+    #vb-loader { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #1a2458, #0d1330 55%, #080c20); transition: opacity .6s ease, visibility .6s; }
+    #vb-loader.out { opacity: 0; visibility: hidden; }
+    #vb-loader .vb-ld { display: grid; justify-items: center; gap: 18px; }
+    #vb-loader .vb-ring { position: relative; width: 84px; height: 84px; }
+    #vb-loader .vb-ring::before, #vb-loader .vb-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; border-top-color: #d3ac63; border-right-color: rgba(211,172,99,.35); animation: vbspin 1.1s linear infinite; }
+    #vb-loader .vb-ring::after { inset: 12px; border-top-color: #f3dfae; border-right-color: transparent; border-left-color: rgba(243,223,174,.4); animation-duration: 1.6s; animation-direction: reverse; }
+    #vb-loader .vb-star { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: #f3dfae; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation: vbpulse 1.4s ease-in-out infinite; }
+    #vb-loader .vb-nm { font-family: "Pinyon Script", "Great Vibes", Georgia, serif; font-style: italic; font-size: 40px; line-height: 1; color: #f3dfae; letter-spacing: .01em; }
+    #vb-loader .vb-bar { width: 160px; height: 2px; overflow: hidden; background: rgba(211,172,99,.2); border-radius: 2px; }
+    #vb-loader .vb-bar i { display: block; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, #f3dfae, transparent); animation: vbbar 1.2s ease-in-out infinite; }
+    @keyframes vbspin { to { transform: rotate(360deg); } }
+    @keyframes vbpulse { 50% { transform: scale(.7) rotate(45deg); opacity: .7; } }
+    @keyframes vbbar { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+    @media (prefers-reduced-motion: reduce) { #vb-loader *, #vb-loader *::before, #vb-loader *::after { animation: none !important; } }
+  </style>
+  <script>
+    (function () {
+      var d = document.documentElement, done = false;
+      d.classList.add("vb-loading");
+      function hide() {
+        if (done) return; done = true;
+        var l = document.getElementById("vb-loader");
+        d.classList.remove("vb-loading");
+        if (l) { l.classList.add("out"); setTimeout(function () { l.parentNode && l.parentNode.removeChild(l); }, 700); }
+        document.dispatchEvent(new Event("vb:ready"));
+      }
+      window.addEventListener("load", function () {
+        var f = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        f.then(function () { setTimeout(hide, 120); });
+      });
+      setTimeout(hide, 6000); // если что-то грузится слишком долго, всё равно показываем сайт
+      window.__vbReady = function () { return done; };
+    })();
+  </script>
 </head>
 <body>
+<div id="vb-loader" role="status" aria-label="Загрузка"><div class="vb-ld"><div class="vb-ring"><span class="vb-star"></span></div><div class="vb-nm">Vienna Ball</div><div class="vb-bar"><i></i></div></div></div>
 
 <canvas class="dust" id="dust" aria-hidden="true"></canvas>
 
@@ -281,9 +318,9 @@
   <p class="foot-links"><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/nisast.studentcouncil/" target="_blank" rel="noopener noreferrer">@nisast.studentcouncil</a></p>
 </footer>
 
-<script src="main.js?v=19"></script>
-<script src="magic.js?v=19"></script>
-<script src="ball.js?v=19"></script>
-<script src="i18n.js?v=19"></script>
+<script src="main.js?v=20"></script>
+<script src="magic.js?v=20"></script>
+<script src="ball.js?v=20"></script>
+<script src="i18n.js?v=20"></script>
 </body>
 </html>

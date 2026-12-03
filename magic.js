@@ -134,13 +134,13 @@
     var sn = document.createElement("canvas");
     sn.className = "snow"; sn.setAttribute("aria-hidden", "true");
     document.body.appendChild(sn);
-    var sc = sn.getContext("2d"), flakes = [], sw = 0, sh = 0, sd = Math.min(devicePixelRatio || 1, 2);
+    var sc = sn.getContext("2d"), flakes = [], sw = 0, sh = 0, sd = 1;
     var mkFlake = function (any) {
       return { x: Math.random() * sw, y: any ? Math.random() * sh : -10, r: Math.random() * 2.2 + 0.6, s: Math.random() * 0.5 + 0.25, w: Math.random() * 6.28, ws: Math.random() * 0.02 + 0.005, o: Math.random() * 0.5 + 0.3 };
     };
     var snSize = function () {
       sw = innerWidth; sh = innerHeight; sn.width = sw * sd; sn.height = sh * sd; sc.setTransform(sd, 0, 0, sd, 0, 0);
-      flakes = []; for (var i = 0, n = Math.round(Math.min(90, sw / 16)); i < n; i++) flakes.push(mkFlake(true));
+      flakes = []; for (var i = 0, n = Math.round(Math.min(60, sw / 24)); i < n; i++) flakes.push(mkFlake(true));
     };
     snSize(); addEventListener("resize", snSize);
     var lastY = scrollY, wind = 0;
@@ -207,14 +207,15 @@
     new IntersectionObserver(function (es) { galVisible = es[0].isIntersecting; }).observe(strip);
     (function arc() {
       if (galVisible && innerWidth > 700) {
-        var cx = innerWidth / 2;
-        for (var i = 0; i < figs.length; i++) {
+        var cx = innerWidth / 2, ds = [], i;
+        for (i = 0; i < figs.length; i++) {
           var r = figs[i].getBoundingClientRect();
-          if (r.right < -200 || r.left > innerWidth + 200) continue;
-          var d = (r.left + r.width / 2 - cx) / cx;
-          d = Math.max(-1.4, Math.min(1.4, d));
-          figs[i].style.transform = "perspective(1100px) rotateY(" + (-d * 22).toFixed(2) + "deg) translateZ(" + (-Math.abs(d) * 90).toFixed(1) + "px)";
-          figs[i].style.filter = "brightness(" + (1 - Math.abs(d) * 0.28).toFixed(3) + ")";
+          ds.push(r.right < -200 || r.left > innerWidth + 200 ? null : Math.max(-1.4, Math.min(1.4, (r.left + r.width / 2 - cx) / cx)));
+        }
+        for (i = 0; i < figs.length; i++) {
+          var d = ds[i]; if (d === null) continue;
+          figs[i].style.transform = "perspective(1100px) rotateY(" + (-d * 22).toFixed(1) + "deg) translateZ(" + (-Math.abs(d) * 90).toFixed(0) + "px)";
+          figs[i].style.opacity = (1 - Math.abs(d) * 0.3).toFixed(2);
         }
       }
       requestAnimationFrame(arc);

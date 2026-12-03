@@ -20,6 +20,9 @@ var MUSIC_FILE = "music/theme.m4a";
     setTimeout(function () { root.classList.remove("play"); }, 4200);
   }
 
+  // после экрана загрузки заново проигрываем появление первого экрана (если нет конверта)
+  document.addEventListener("vb:ready", function () { if (!document.querySelector(".invite")) replayIntro(); });
+
   /* ---------- 1. конверт-приглашение (главная, один раз за визит) ---------- */
   var seenInvite = false;
   try { seenInvite = sessionStorage.getItem("vb-invite") === "1"; } catch (e) {}
@@ -448,7 +451,8 @@ var MUSIC_FILE = "music/theme.m4a";
     addEventListener("scroll", function () { sp = Math.max(0, Math.min(1, scrollY / Math.max(1, hero.offsetHeight))); }, { passive: true });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { live = es[0].isIntersecting; }).observe(hero);
     (function heroLoop() {
-      if (live) {
+      var still = Math.abs(tx - cx) < 0.0005 && Math.abs(ty - cy) < 0.0005 && Math.abs(sp - cp) < 0.0003;
+      if (live && !still) {
         cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07; cp += (sp - cp) * 0.12;
         layers.forEach(function (l) {
           var e = l[0];
@@ -481,7 +485,7 @@ var MUSIC_FILE = "music/theme.m4a";
   bgMap.forEach(function (m) {
     var sec = document.querySelector(m[0]);
     if (!sec) return;
-    var b = el("div", "bgphoto bg-" + m[2], '<img src="img/' + m[1] + '" alt="" loading="lazy" decoding="async">');
+    var b = el("div", "bgphoto bg-" + m[2], '<img src="img/bg/' + m[1].replace(".jpg", "-" + m[2] + ".jpg") + '" alt="" loading="lazy" decoding="async">');
     b.setAttribute("aria-hidden", "true");
     sec.insertBefore(b, sec.firstChild);
     sec.classList.add("has-bgphoto");
