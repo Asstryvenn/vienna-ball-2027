@@ -425,7 +425,7 @@ var MUSIC_FILE = "music/theme.m4a";
   }
 
   /* ---------- первый экран живой: слои двигаются за мышкой и при прокрутке колёсиком ---------- */
-  if (hero && !reduce) {
+  if (hero && !reduce && innerWidth > 700) {
     var fineP = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
     var Q = function (sel) { return hero.querySelector(sel); };
     // [элемент, сдвиг за мышкой x, y, сдвиг при прокрутке по y, поворот, рост, исчезание]
@@ -556,7 +556,7 @@ var MUSIC_FILE = "music/theme.m4a";
   Array.prototype.forEach.call(document.querySelectorAll("main > .alumni, main > #donate, main > #about"), function (sec) {
     if (reduce) return;
     var box = el("div", "lanterns"); box.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 9; i++) {
+    for (var i = 0, nl = innerWidth > 700 ? 9 : 4; i < nl; i++) {
       var l = el("i");
       l.style.left = (4 + Math.random() * 92).toFixed(1) + "%";
       l.style.animationDuration = (14 + Math.random() * 12).toFixed(1) + "s";
@@ -573,4 +573,20 @@ var MUSIC_FILE = "music/theme.m4a";
 
   /* ---------- фото коллажа и галереи: блик пробегает при появлении ---------- */
   Array.prototype.forEach.call(document.querySelectorAll(".collage figure, .track figure"), function (f) { f.classList.add("glossy"); });
+
+  /* ---------- меню для телефона ---------- */
+  var head = document.querySelector(".bar, .top"), nav = head && head.querySelector("nav");
+  if (head && nav) {
+    var mb = el("button", "menu-btn", '<span></span><span></span><span></span>');
+    mb.type = "button"; mb.setAttribute("aria-label", "Меню"); mb.setAttribute("aria-expanded", "false");
+    head.appendChild(mb);
+    var setOpen = function (open) {
+      head.classList.toggle("nav-open", open);
+      root.classList.toggle("menu-lock", open);
+      mb.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    mb.addEventListener("click", function () { setOpen(!head.classList.contains("nav-open")); });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+  }
 })();
