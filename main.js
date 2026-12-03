@@ -243,7 +243,7 @@ var TICKET_URL = "";
         var figs = document.getElementById("fund-figs");
         if (figs) figs.hidden = false;
         meter.setAttribute("aria-valuenow", String(raised));
-        if (note) note.textContent = "Обновлено " + String(data.updated || "").split("-").reverse().join(".") + ". Спасибо каждому, кто уже поддержал бал.";
+        if (note) note.textContent = raised > 0 ? "Обновлено " + String(data.updated || "").split("-").reverse().join(".") + ". Спасибо каждому, кто уже поддержал бал." : "Сбор открыт! Первые переводы скоро наполнят шкалу.";
         var show = function () {
           fill.style.width = pct.toFixed(2) + "%";
           if (reduce) raisedEl.textContent = fmt(raised); else countUp(raisedEl, raised, 2400);

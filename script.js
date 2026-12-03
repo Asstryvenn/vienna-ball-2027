@@ -35,7 +35,7 @@ var DONATION_FORM_URL = "https://forms.gle/uWZZ3GjtfWFfyUsj9";
       var figs = document.getElementById("fund-figs");
       if (figs) figs.hidden = false;
       meter.setAttribute("aria-valuenow", String(raised));
-      if (note) note.textContent = "Обновлено " + String(data.updated || "").split("-").reverse().join(".") + ".";
+      if (note) note.textContent = raised > 0 ? "Обновлено " + String(data.updated || "").split("-").reverse().join(".") + ". Спасибо каждому, кто уже поддержал бал." : "Сбор открыт! Первые переводы скоро наполнят шкалу.";
       setTimeout(function () { fill.style.width = Math.min(100, raised / goal * 100).toFixed(2) + "%"; }, 200);
       if (reduce) { raisedEl.textContent = fmt(raised); return; }
       var start = performance.now();

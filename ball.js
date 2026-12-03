@@ -236,7 +236,7 @@ var MUSIC_FILE = "music/theme.m4a";
     fetch("fund.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (f) {
       if (typeof f.raised !== "number" || !f.goal) return;
       var pct = Math.max(0, Math.min(1, f.raised / f.goal));
-      gl.querySelector(".flute-cap").textContent = "Наполнено на " + Math.round(pct * 100) + "%";
+      gl.querySelector(".flute-cap").textContent = pct > 0 ? "Наполнено на " + Math.round(pct * 100) + "%" : "Сбор открыт: каждый перевод наполняет бокал";
       gl.style.setProperty("--fill", (pct * 186).toFixed(1));
       gl.classList.add("pouring");
     }).catch(function () {});
