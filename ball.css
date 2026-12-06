@@ -766,3 +766,23 @@ body { font-family: "Spectral", "PT Serif", Georgia, "Times New Roman", serif; }
   .bar .lang, .top .lang { order: 2; margin-left: 0; }
   .menu-btn { order: 3; }
 }
+
+/* вопрос «Вы из НИШ ЕМН Астана-Нура?» */
+.school-ask { position: fixed; left: 50%; bottom: 24px; z-index: 900; width: min(380px, calc(100vw - 28px)); padding: 22px 22px 20px; border-radius: 18px;
+  background: linear-gradient(160deg, #1a2458, #0d1330 70%); color: var(--tulle); border: 1px solid rgba(211,172,99,.55);
+  box-shadow: 0 18px 50px rgba(5,8,25,.55);
+  opacity: 0; transform: translate(-50%, 24px) scale(.97); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.9,.25,1.15); }
+.school-ask.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.school-ask .sa-q { margin: 0 26px 6px 0; font-family: "PT Serif", Georgia, serif; font-size: 1.22rem; line-height: 1.25; color: #f3dfae; }
+.school-ask .sa-t { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--mist, #b9c1d6); }
+.school-ask .sa-btns { display: flex; gap: 10px; margin-top: 16px; }
+.school-ask .sa-b { flex: 1; min-height: 46px; padding: .6rem 1rem; border-radius: 999px; font: 600 1rem/1 "PT Serif", Georgia, serif; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.school-ask .sa-yes { background: #d3ac63; color: #0d1330; border: 1px solid #d3ac63; }
+.school-ask .sa-yes:hover, .school-ask .sa-yes:focus-visible { background: #f3dfae; border-color: #f3dfae; }
+.school-ask .sa-no { background: transparent; color: #e8ecf4; border: 1px solid rgba(232,236,244,.45); }
+.school-ask .sa-no:hover, .school-ask .sa-no:focus-visible { border-color: #f3dfae; color: #f3dfae; }
+.school-ask .sa-b:focus-visible { outline: 2px solid #f3dfae; outline-offset: 3px; }
+.school-ask .sa-x { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: rgba(232,236,244,.6); font-size: 22px; line-height: 1; cursor: pointer; }
+.school-ask .sa-x:hover, .school-ask .sa-x:focus-visible { color: #f3dfae; background: rgba(211,172,99,.12); }
+@media (max-width: 700px) { .school-ask { bottom: 14px; padding: 18px 18px 16px; } }
+@media (prefers-reduced-motion: reduce) { .school-ask { transition: opacity .2s; transform: translate(-50%, 0); } }

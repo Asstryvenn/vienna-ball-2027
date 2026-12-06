@@ -590,3 +590,58 @@ var MUSIC_FILE = "music/theme.m4a";
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
   }
 })();
+
+/* ---------- вопрос «Вы из НИШ ЕМН Астана-Нура?» (как «Ваш город?» в маркетплейсах) ---------- */
+(function () {
+  if (!document.querySelector(".hero .title")) return;
+  var KEY = "vb-school", ans = null;
+  try { ans = localStorage.getItem(KEY); } catch (e) {}
+  if (ans) return;
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  var box;
+  function close() {
+    if (!box) return;
+    box.classList.remove("on");
+    var b = box; box = null;
+    setTimeout(function () { b.remove(); }, 500);
+  }
+  function show() {
+    box = el("div", "school-ask",
+      '<button class="sa-x" type="button" aria-label="Закрыть">×</button>' +
+      '<div class="sa-body">' +
+        '<p class="sa-q">Вы из НИШ ЕМН Астана-Нура?</p>' +
+        '<p class="sa-t">Так мы покажем, как попасть на бал.</p>' +
+        '<div class="sa-btns"><button class="sa-b sa-yes" type="button">Да</button><button class="sa-b sa-no" type="button">Нет</button></div>' +
+      '</div>');
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Вы из НИШ ЕМН Астана-Нура?");
+    document.body.appendChild(box);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box && box.classList.add("on"); }); });
+    var body = box.querySelector(".sa-body");
+    box.querySelector(".sa-x").addEventListener("click", close);
+    box.querySelector(".sa-yes").addEventListener("click", function () {
+      save("yes");
+      body.innerHTML = '<p class="sa-q">Ждём вас на балу!</p><p class="sa-t">Регистрация откроется ближе к балу. Анонс будет в Instagram студсовета.</p>';
+      setTimeout(close, 3500);
+    });
+    box.querySelector(".sa-no").addEventListener("click", function () {
+      save("no");
+      body.innerHTML = '<p class="sa-q">Вход только в паре</p>' +
+        '<p class="sa-t">Гости из других школ приходят на бал только в паре с учеником НИШ ЕМН Астана-Нура. Найдите пару из нашей школы: она зарегистрирует вас вместе с собой.</p>' +
+        '<div class="sa-btns"><button class="sa-b sa-yes sa-ok" type="button">Понятно</button></div>';
+      body.querySelector(".sa-ok").addEventListener("click", close);
+      body.querySelector(".sa-ok").focus({ preventScroll: true });
+    });
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape" && box) { close(); document.removeEventListener("keydown", k); } });
+  }
+  // ждём, пока уйдут экран загрузки и конверт-приглашение
+  function wait() {
+    var t = setInterval(function () {
+      var busy = document.getElementById("vb-loader") || document.querySelector(".invite") ||
+        document.documentElement.classList.contains("inv-lock") || document.documentElement.classList.contains("vb-loading");
+      if (!busy) { clearInterval(t); setTimeout(show, 1800); }
+    }, 400);
+  }
+  if (window.__vbReady && window.__vbReady()) wait(); else document.addEventListener("vb:ready", wait);
+})();
