@@ -26,8 +26,8 @@ var DONATION_FORM_URL = "https://forms.gle/uWZZ3GjtfWFfyUsj9";
   if (!meter || !fill || !raisedEl || !window.fetch) return;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fmt = function (n) { return Math.round(n).toLocaleString("ru-RU"); };
-  fetch("fund.json", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  if (!window.vbFund) return;
+  window.vbFund()
     .then(function (data) {
       if (!data || typeof data.raised !== "number" || data.raised < 0) return;
       var goal = Number(data.goal) || 4000000;

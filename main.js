@@ -1,5 +1,5 @@
 // Ссылка на регистрацию и продажу билетов (например, страница в Ticketon или Kaspi).
-// Пока пусто, кнопка показывает «Скоро откроется».
+// Пока пусто, кнопка ведёт в личный кабинет (account.html).
 var TICKET_URL = "";
 
 (function () {
@@ -232,8 +232,7 @@ var TICKET_URL = "";
   var raisedEl = document.getElementById("fund-raised");
   var note = document.getElementById("fund-note");
   if (meter && fill && raisedEl) {
-    fetch("fund.json", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    window.vbFund()
       .then(function (data) {
         if (!data) return;
         var goal = Number(data.goal) || 4000000;
@@ -289,14 +288,7 @@ var TICKET_URL = "";
   var tbtn = document.getElementById("ticket-btn");
   var tnote = document.getElementById("ticket-note");
   if (tbtn) {
-    if (TICKET_URL && TICKET_URL.indexOf("https://") === 0) {
-      tbtn.href = TICKET_URL;
-    } else {
-      tbtn.removeAttribute("target");
-      tbtn.setAttribute("aria-disabled", "true");
-      tbtn.textContent = "Скоро откроется";
-      tbtn.addEventListener("click", function (e) { e.preventDefault(); });
-      if (tnote) tnote.textContent = "Регистрация и продажа откроются ближе к балу.";
-    }
+    tbtn.href = TICKET_URL && TICKET_URL.indexOf("https://") === 0 ? TICKET_URL : "account.html";
+    if (tnote) tnote.textContent = "Регистрация через личный кабинет.";
   }
 })();

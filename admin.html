@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-awIavHvzMD9Fm8vUNBpmmZEBLJnJgl/DstjPfmt1KsE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vienna Ball: админка</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d1330">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vienna Ball 2027">
+  <meta property="og:title" content="Vienna Ball: админка">
+  <meta property="og:description" content="Админка Венского бала.">
+  <meta property="og:url" content="https://vienna-ball.xyz/admin.html">
+  <meta property="og:image" content="https://vienna-ball.xyz/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://vienna-ball.xyz/img/og.jpg">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css?v=25">
+  <link rel="stylesheet" href="account.css?v=25">
+  <style id="vb-loader-css">
+    html.vb-loading, html.vb-loading body { overflow: hidden; }
+    #vb-loader { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #1a2458, #0d1330 55%, #080c20); transition: opacity .6s ease, visibility .6s; }
+    #vb-loader.out { opacity: 0; visibility: hidden; }
+    #vb-loader .vb-ld { display: grid; justify-items: center; gap: 18px; }
+    #vb-loader .vb-ring { position: relative; width: 84px; height: 84px; }
+    #vb-loader .vb-ring::before, #vb-loader .vb-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; border-top-color: #d3ac63; border-right-color: rgba(211,172,99,.35); animation: vbspin 1.1s linear infinite; }
+    #vb-loader .vb-ring::after { inset: 12px; border-top-color: #f3dfae; border-right-color: transparent; border-left-color: rgba(243,223,174,.4); animation-duration: 1.6s; animation-direction: reverse; }
+    #vb-loader .vb-star { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: #f3dfae; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation: vbpulse 1.4s ease-in-out infinite; }
+    #vb-loader .vb-nm { font-family: "Pinyon Script", "Great Vibes", Georgia, serif; font-style: italic; font-size: 40px; line-height: 1; color: #f3dfae; letter-spacing: .01em; }
+    #vb-loader .vb-bar { width: 160px; height: 2px; overflow: hidden; background: rgba(211,172,99,.2); border-radius: 2px; }
+    #vb-loader .vb-bar i { display: block; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, #f3dfae, transparent); animation: vbbar 1.2s ease-in-out infinite; }
+    @keyframes vbspin { to { transform: rotate(360deg); } }
+    @keyframes vbpulse { 50% { transform: scale(.7) rotate(45deg); opacity: .7; } }
+    @keyframes vbbar { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+    @media (prefers-reduced-motion: reduce) { #vb-loader *, #vb-loader *::before, #vb-loader *::after { animation: none !important; } }
+  </style>
+  <script>
+    (function () {
+      var d = document.documentElement, done = false;
+      d.classList.add("vb-loading");
+      function hide() {
+        if (done) return; done = true;
+        var l = document.getElementById("vb-loader");
+        d.classList.remove("vb-loading");
+        if (l) { l.classList.add("out"); setTimeout(function () { l.parentNode && l.parentNode.removeChild(l); }, 700); }
+        document.dispatchEvent(new Event("vb:ready"));
+      }
+      window.addEventListener("load", function () {
+        var f = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        f.then(function () { setTimeout(hide, 120); });
+      });
+      setTimeout(hide, 6000); // если что-то грузится слишком долго, всё равно показываем сайт
+      window.__vbReady = function () { return done; };
+    })();
+  </script>
+</head>
+<body class="acc-page">
+<div id="vb-loader" role="status" aria-label="Загрузка"><div class="vb-ld"><div class="vb-ring"><span class="vb-star"></span></div><div class="vb-nm">Vienna Ball</div><div class="vb-bar"><i></i></div></div></div>
+
+<header class="bar">
+  <a class="mark" href="index.html" aria-label="Vienna Ball, на главную">Vienna Ball</a>
+  <nav aria-label="Разделы">
+    <a href="index.html">Главная</a>
+    <a href="account.html">Кабинет</a>
+  </nav>
+</header>
+
+<main>
+  <section class="acc-head">
+    <h1 class="shine">Админка</h1>
+    <p>Регистрации, оплата, вход на бал и настройки.</p>
+  </section>
+  <section class="acc-body">
+    <div id="adm-app" class="acc-app"><noscript><p>Для кабинета нужен включённый JavaScript.</p></noscript></div>
+  </section>
+</main>
+
+<footer>
+  <p>Студенческий совет НИШ ЕМН Астана-Нура</p>
+  <p class="foot-links"><a href="index.html">На главную</a><a href="privacy.html">Конфиденциальность</a></p>
+</footer>
+
+<script src="vendor/supabase.js?v=25"></script>
+<script src="config.js?v=25"></script>
+<script src="vb-auth.js?v=25"></script>
+<script src="vendor/jsQR.js?v=25"></script>
+<script src="admin.js?v=25"></script>
+</body>
+</html>

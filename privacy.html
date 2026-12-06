@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-awIavHvzMD9Fm8vUNBpmmZEBLJnJgl/DstjPfmt1KsE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-awIavHvzMD9Fm8vUNBpmmZEBLJnJgl/DstjPfmt1KsE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vienna Ball: конфиденциальность</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -24,9 +24,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="main.css?v=24">
-  <link rel="stylesheet" href="magic.css?v=24">
-  <link rel="stylesheet" href="ball.css?v=24">
+  <link rel="stylesheet" href="main.css?v=25">
+  <link rel="stylesheet" href="magic.css?v=25">
+  <link rel="stylesheet" href="ball.css?v=25">
   <style>
     .policy-head { background: var(--midnight); color: var(--tulle); padding-top: 7rem; padding-bottom: 3.5rem; position: relative; overflow: hidden; }
     .policy-head > :not(canvas) { position: relative; }
@@ -85,6 +85,7 @@
   <nav aria-label="Разделы">
     <a href="index.html">Главная</a>
     <a href="alumni.html">Выпускникам</a>
+    <a href="account.html">Кабинет</a>
   </nav>
 </header>
 
@@ -92,7 +93,7 @@
   <section class="policy-head">
     <canvas class="glints" id="glints" aria-hidden="true"></canvas>
     <h1 class="shine">Политика конфиденциальности</h1>
-    <p>Редакция от 2 декабря 2026 года</p>
+    <p>Редакция от 6 декабря 2026 года</p>
   </section>
 
   <section>
@@ -101,11 +102,12 @@
       <p>Сайт Венского бала ведёт Студенческий совет НИШ ЕМН района Нура города Астаны. Оператором персональных данных, которые собираются для бала, выступает [полное наименование школы, БИН]. По вопросам о данных пишите нам в Instagram <a href="https://www.instagram.com/nisast.studentcouncil/" target="_blank" rel="noopener noreferrer">@nisast.studentcouncil</a> или на почту [адрес электронной почты].</p>
 
       <h2>Что собирает этот сайт</h2>
-      <p>Сам сайт не собирает и не хранит ваши персональные данные. На нём нет форм регистрации, рекламы, счётчиков посещаемости и рекламных файлов cookie.</p>
+      <p>Сайт собирает персональные данные только в личном кабинете, когда вы регистрируетесь на бал (подробно ниже). На сайте нет рекламы, счётчиков посещаемости и рекламных файлов cookie. Чтобы вы оставались в кабинете, браузер хранит ключ входа у вас на устройстве.</p>
       <p>При открытии страницы ваш браузер обращается к сервисам, без которых сайт не работает:</p>
       <ul>
         <li>хостинг сайта (GitHub Pages, GitHub Inc.), который получает технические данные запроса, например IP-адрес и тип браузера;</li>
-        <li>Google Fonts, откуда загружаются шрифты; Google при этом получает IP-адрес.</li>
+        <li>Google Fonts, откуда загружаются шрифты; Google при этом получает IP-адрес;</li>
+        <li>Supabase, где хранятся аккаунты и регистрации на бал.</li>
       </ul>
 
       <h2>Внешние сервисы</h2>
@@ -121,9 +123,10 @@
       </ul>
 
       <h2>Регистрация и билеты</h2>
-      <p>Когда откроется продажа билетов, регистрация пройдёт через билетный сервис. Для билета мы попросим только необходимое: имя и фамилию, класс и контакт для связи. Данные нужны, чтобы выдать билет и пропустить гостя на бал.</p>
+      <p>Ученики регистрируются в личном кабинете на этом сайте. Вход через Google или по коду на почту. Для билета мы просим только необходимое: имя и фамилию, класс, телефон и, если вы идёте с парой из другой школы, имя, школу и по желанию телефон пары. Данные нужны, чтобы подтвердить оплату, выдать билет с QR-кодом и пропустить гостя на бал.</p>
       <ul>
-        <li>Если участнику нет 18 лет, регистрацию подтверждает родитель или законный представитель.</li>
+        <li>Данные хранятся в базе Supabase. Каждый ученик видит только свою регистрацию. Все регистрации видят только министр экономики и финансов студенческого совета и куратор бала.</li>
+        <li>Если участнику нет 18 лет, родитель или законный представитель должен знать о регистрации и согласиться на обработку данных. Это подтверждается галочкой в форме.</li>
         <li>Данные хранятся до окончания бала и подготовки отчёта, затем удаляются, если закон не требует хранить их дольше.</li>
         <li>Мы не передаём данные третьим лицам для рекламы и не публикуем их.</li>
       </ul>
@@ -145,9 +148,9 @@
   <p class="foot-links"><a href="index.html">На главную</a><a href="https://www.instagram.com/nisast.studentcouncil/" target="_blank" rel="noopener noreferrer">@nisast.studentcouncil</a></p>
 </footer>
 
-<script src="fairy.js?v=24"></script>
-<script src="magic.js?v=24"></script>
-<script src="ball.js?v=24"></script>
-<script src="i18n.js?v=24"></script>
+<script src="fairy.js?v=25"></script>
+<script src="magic.js?v=25"></script>
+<script src="ball.js?v=25"></script>
+<script src="i18n.js?v=25"></script>
 </body>
 </html>

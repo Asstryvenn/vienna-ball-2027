@@ -199,8 +199,10 @@ var MUSIC_FILE = "music/theme.m4a";
   var soon = document.querySelector(".soon-line");
   var glass = '<svg class="hg" viewBox="0 0 24 36" aria-hidden="true"><path class="hg-frame" d="M3 2h18M3 34h18M5 2c0 9 6 11 6 16S5 25 5 34M19 2c0 9-6 11-6 16s6 7 6 16"/>' +
     '<path class="hg-top" d="M7 7h10c-1 5-4 7-5 9-1-2-4-4-5-9z"/><path class="hg-bot" d="M6 32c1-4 4-6 6-6s5 2 6 6z"/><line class="hg-fall" x1="12" y1="16" x2="12" y2="30"/></svg>';
-  if (soon) {
-    var date = BALL_DATE ? new Date(BALL_DATE) : null;
+  var soonText = soon ? soon.textContent : "", cdTimer = 0;
+  var runSoon = function (when) {
+    clearTimeout(cdTimer);
+    var date = when ? new Date(when) : null;
     if (date && !isNaN(date)) {
       soon.innerHTML = glass + '<span class="cd" aria-live="off"></span>';
       var cdEl = soon.querySelector(".cd");
@@ -209,13 +211,18 @@ var MUSIC_FILE = "music/theme.m4a";
         if (ms <= 0) { cdEl.textContent = "Бал начался!"; return; }
         var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
         cdEl.textContent = "До бала " + d + " д " + String(h).padStart(2, "0") + " ч " + String(m).padStart(2, "0") + " мин " + String(s).padStart(2, "0") + " с";
-        setTimeout(tick, 1000);
+        cdTimer = setTimeout(tick, 1000);
       };
       tick();
     } else {
-      soon.innerHTML = glass + "<span>" + soon.textContent + "</span>";
+      soon.innerHTML = glass + "<span></span>";
+      soon.lastChild.textContent = soonText;
     }
     soon.classList.add("with-glass");
+  };
+  if (soon) {
+    runSoon(BALL_DATE);
+    if (window.vbSettings) window.vbSettings.then(function (s) { if (s.ball_date && s.ball_date !== BALL_DATE) runSoon(s.ball_date); });
   }
 
   /* ---------- 6. бокал шампанского у сбора ---------- */
@@ -233,8 +240,8 @@ var MUSIC_FILE = "music/theme.m4a";
       "</svg>" +
       '<p class="flute-cap">Бокал наполнится, когда откроется сбор</p>');
     meter.parentNode.insertBefore(gl, meter);
-    fetch("fund.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (f) {
-      if (typeof f.raised !== "number" || !f.goal) return;
+    (window.vbFund ? window.vbFund() : Promise.resolve(null)).then(function (f) {
+      if (!f || typeof f.raised !== "number" || !f.goal) return;
       var pct = Math.max(0, Math.min(1, f.raised / f.goal));
       gl.querySelector(".flute-cap").textContent = pct > 0 ? "Наполнено на " + Math.round(pct * 100) + "%" : "Сбор открыт: каждый перевод наполняет бокал";
       gl.style.setProperty("--fill", (pct * 186).toFixed(1));
