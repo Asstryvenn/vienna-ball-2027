@@ -65,6 +65,24 @@
         });
       } }, h("span", { class: "g-mark", "aria-hidden": "true", text: "G" }), "Войти через Google"));
     }
+    if (opts.password) {
+      var pe = h("input", { type: "email", id: "acc-pemail", autocomplete: "username", required: true, maxlength: 120, placeholder: "you@example.com" });
+      var pp = h("input", { type: "password", id: "acc-pass", autocomplete: "current-password", required: true, maxlength: 72 });
+      var pbtn = h("button", { class: "acc-btn solid", type: "submit", text: "Войти" });
+      card.appendChild(h("form", { class: "acc-form", novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        msg.textContent = "";
+        if (!pe.value.trim() || !pp.value) { msg.textContent = "Введите почту и пароль."; return; }
+        pbtn.disabled = true;
+        client.auth.signInWithPassword({ email: pe.value.trim(), password: pp.value }).then(function (r) {
+          pbtn.disabled = false;
+          if (r.error) msg.textContent = /invalid login/i.test(r.error.message || "") ? "Неверная почта или пароль." : errText(r.error);
+        });
+      } }, h("label", { for: "acc-pemail", text: "Почта" }), pe, h("label", { for: "acc-pass", text: "Пароль" }), pp, pbtn));
+      card.appendChild(msg);
+      box.appendChild(card);
+      return;
+    }
     if (cfg.emailCode !== false) {
       if (cfg.google !== false && !opts.noGoogle) card.appendChild(h("p", { class: "acc-or", text: "или по коду на почту" }));
       var email = h("input", { type: "email", id: "acc-email", autocomplete: "email", required: true, maxlength: 120, placeholder: "you@example.com" });

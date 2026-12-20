@@ -127,3 +127,45 @@ create trigger settings_touch before update on public.settings
   for each row execute function public.touch_updated_at();
 
 grant usage on schema public to anon, authenticated;
+
+-- ---------- заявки выпускников (страница alumni.html) ----------
+-- Форму заполняют без входа; видит и меняет заявки только админ.
+create table if not exists public.alumni_requests (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 2 and 80),
+  phone text not null check (phone ~ '^\+?[0-9 ()-]{10,20}$'),
+  help text[] not null check (
+    cardinality(help) between 1 and 3
+    and help <@ array['money', 'organization', 'company']::text[]
+  ),
+  status text not null default 'new' check (status in ('new', 'contacted', 'helped', 'declined')),
+  admin_note text check (admin_note is null or char_length(admin_note) <= 500),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.alumni_requests enable row level security;
+
+drop policy if exists "alumni: оставить заявку" on public.alumni_requests;
+create policy "alumni: оставить заявку" on public.alumni_requests for insert to anon, authenticated
+  with check (status = 'new' and admin_note is null);
+
+drop policy if exists "alumni: видит админ" on public.alumni_requests;
+create policy "alumni: видит админ" on public.alumni_requests for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "alumni: меняет админ" on public.alumni_requests;
+create policy "alumni: меняет админ" on public.alumni_requests for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "alumni: удаляет админ" on public.alumni_requests;
+create policy "alumni: удаляет админ" on public.alumni_requests for delete to authenticated
+  using (public.is_admin());
+
+revoke all on public.alumni_requests from anon, authenticated;
+grant insert (name, phone, help) on public.alumni_requests to anon, authenticated;
+grant select, delete on public.alumni_requests to authenticated;
+grant update (status, admin_note, updated_at) on public.alumni_requests to authenticated;
+
+drop trigger if exists alumni_touch on public.alumni_requests;
+create trigger alumni_touch before update on public.alumni_requests
+  for each row execute function public.touch_updated_at();

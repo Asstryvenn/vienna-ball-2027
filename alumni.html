@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="style.css?v=26">
   <link rel="stylesheet" href="magic.css?v=26">
   <link rel="stylesheet" href="ball.css?v=26">
+  <link rel="stylesheet" href="alumni-form.css?v=27">
   <style id="vb-loader-css">
     html.vb-loading, html.vb-loading body { overflow: hidden; }
     #vb-loader { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #1a2458, #0d1330 55%, #080c20); transition: opacity .6s ease, visibility .6s; }
@@ -77,7 +78,7 @@
     <a href="#about">О бале</a>
     <a href="#card">Программа</a>
     <a href="#recap">Как это было</a>
-    <a href="#donate">Выпускникам</a>
+    <a href="#donate">Оставить заявку</a>
     <a href="#partners">Партнёрам</a>
   </nav>
 </header>
@@ -92,7 +93,7 @@
       <h1>Vienna Ball <span class="yr">’27</span></h1>
       <p class="lede">Благотворительный бал студсовета НИШ ЕМН Астана-Нура. Вальс, живая музыка и вечер, ради которого мы готовимся с осени.</p>
       <p class="actions">
-        <a class="btn" href="#donate">Поддержать бал</a>
+        <a class="btn" href="#donate">Хочу помочь балу</a>
         <a class="textlink" href="#partners">Стать партнёром</a>
       </p>
     </div>
@@ -145,19 +146,32 @@
 
   <section class="velvet donate" id="donate">
     <div class="pledge rv">
-      <h2>Выпускникам: поддержать бал</h2>
-      <p>Вы уже прошли этот путь. Если хотите помочь тем, кто сегодня организует бал, и тем, ради кого он проходит, оставьте пожертвование.</p>
-      <p>Пожертвования выпускников помогают устроить сам бал: оплатить зал, звук и свет, артистов и декор. Всё, что останется после расходов на организацию, пойдёт на благотворительность. Отчёт о том, сколько собрали и на что потратили, мы публикуем в течение 10 дней после мероприятия.</p>
+      <h2>Хотите помочь балу?</h2>
+      <p>Оставьте заявку, это займёт минуту. Дальше с вами лично свяжется кто-то из команды бала и расскажет, чем можно помочь.</p>
+      <p>Имена выпускников, которые помогли, укажем в списке спонсоров и на баннере бала, только с вашего согласия. Можно помочь анонимно.</p>
       <p><a class="textlink" href="index.html#wishes">На что мы копим: шесть добрых дел</a></p>
       <div class="meter" id="fund-meter" role="progressbar" aria-label="Собрано из цели 4 000 000 тенге" aria-valuemin="0" aria-valuemax="4000000" aria-valuenow="0">
         <div class="meter-fill" id="fund-fill"><span class="meter-glow"></span></div>
       </div>
       <p class="fund-figures" id="fund-figs" hidden><b id="fund-raised">0</b> ₸ <span>из 4 000 000 ₸</span></p>
-      <p class="small fund-note" id="fund-note">Сбор открыт: поддержите бал по кнопке ниже.</p>
-      <p class="actions">
-        <a class="btn" id="donate-btn" href="#donate" target="_blank" rel="noopener">Перейти к форме</a>
-      </p>
-      <p class="small" id="donate-note">Форма откроется в Google Forms в новой вкладке.</p>
+      <p class="small fund-note" id="fund-note">Сбор открыт: оставьте заявку ниже.</p>
+
+      <form class="al-form" id="al-form" novalidate>
+        <h3 class="al-title">Заявка выпускника</h3>
+        <label class="al-field" for="al-name"><span>Имя и фамилия</span>
+          <input id="al-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Айгерим Сапарова"></label>
+        <label class="al-field" for="al-phone"><span>Телефон</span>
+          <input id="al-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="+7 700 000 00 00"></label>
+        <fieldset class="al-help">
+          <legend>Чем хотите помочь? Можно выбрать несколько</legend>
+          <label class="al-check"><input type="checkbox" name="help" value="money"><span>Деньгами</span></label>
+          <label class="al-check"><input type="checkbox" name="help" value="organization"><span>С организацией бала</span></label>
+          <label class="al-check"><input type="checkbox" name="help" value="company"><span>Связями с компанией</span></label>
+        </fieldset>
+        <p class="al-consent small">Нажимая «Отправить заявку», вы соглашаетесь, что команда бала свяжется с вами по этому номеру. <a href="privacy.html">Конфиденциальность</a></p>
+        <button class="btn al-submit" type="submit">Отправить заявку</button>
+        <p class="al-msg" id="al-msg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -176,10 +190,11 @@
   <p class="foot-links"><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/nisast.studentcouncil/" target="_blank" rel="noopener noreferrer">@nisast.studentcouncil</a></p>
 </footer>
 
-<script src="config.js?v=26"></script>
+<script src="config.js?v=27"></script>
 <script src="vb-live.js?v=26"></script>
 <script src="fairy.js?v=26"></script>
 <script src="script.js?v=26"></script>
+<script src="alumni-form.js?v=27"></script>
 <script src="magic.js?v=26"></script>
 <script src="ball.js?v=26"></script>
 <script src="i18n.js?v=26"></script>

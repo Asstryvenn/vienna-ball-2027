@@ -11,7 +11,7 @@
     return;
   }
 
-  var regs = [], settings = {}, view = "list", filter = { q: "", status: "all" };
+  var regs = [], settings = {}, alumni = [], alumniErr = null, view = "list", filter = { q: "", status: "all" }, afilter = { q: "", status: "all" };
   var stream = null, scanTimer = 0;
 
   function stopScan() {
@@ -27,6 +27,14 @@
       if (res[0].error) throw res[0].error;
       regs = res[0].data || [];
       settings = (res[1].data && res[1].data.data) || {};
+      return loadAlumni();
+    });
+  }
+
+  function loadAlumni() {
+    return sb.from("alumni_requests").select("*").order("created_at", { ascending: false }).then(function (r) {
+      alumniErr = r.error || null;
+      alumni = r.data || [];
     });
   }
 
@@ -227,6 +235,75 @@
       out);
   }
 
+  /* ---------- выпускники ---------- */
+  var HELP = { money: "Деньгами", organization: "С организацией", company: "Связями с компанией" };
+  var ASTATUS = { "new": "Новая", contacted: "Связались", helped: "Помог(ла)", declined: "Отказ" };
+  function alumniView() {
+    if (alumniErr) {
+      return h("div", { class: "acc-card" }, h("h2", { class: "acc-title", text: "Заявки выпускников" }),
+        h("p", { text: "Таблица заявок ещё не создана в базе. Запустите обновлённый backend/schema.sql в Supabase → SQL Editor." }));
+    }
+    var box = h("ul", { class: "adm-list" });
+    var c = { all: alumni.length, "new": 0, contacted: 0, helped: 0, declined: 0, money: 0 };
+    alumni.forEach(function (a) { c[a.status]++; if ((a.help || []).indexOf("money") >= 0) c.money++; });
+    function s(n, l) { return h("div", { class: "stat" }, h("b", { text: String(n) }), h("span", { text: l })); }
+    var statsEl = h("div", { class: "adm-stats" }, s(c.all, "заявок"), s(c["new"], "новых"), s(c.contacted, "связались"),
+      s(c.helped, "помогли"), s(c.money, "готовы деньгами"));
+    function waLink(phone) { var d = String(phone || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "8") d = "7" + d.slice(1); return d.length >= 10 ? "https://wa.me/" + d : null; }
+    function patch(a, p) {
+      return sb.from("alumni_requests").update(p).eq("id", a.id).select().maybeSingle().then(function (r) {
+        if (r.error || !r.data) { alert(r.error ? V.errText(r.error) : "Не удалось сохранить: нет доступа."); return null; }
+        alumni = alumni.map(function (x) { return x.id === a.id ? r.data : x; });
+        return r.data;
+      });
+    }
+    function item(a) {
+      var sel = h("select", { "aria-label": "Статус заявки", onchange: function () { patch(a, { status: sel.value }).then(function (x) { if (x) paint(); }); } },
+        Object.keys(ASTATUS).map(function (k) { return h("option", { value: k, selected: a.status === k, text: ASTATUS[k] }); }));
+      var note = h("input", { type: "text", maxlength: 500, value: a.admin_note || "", placeholder: "Заметка: кто ведёт, о чём договорились", "aria-label": "Заметка" });
+      var wa = waLink(a.phone);
+      return h("li", { class: "adm-row" },
+        h("div", { class: "adm-main" },
+          h("p", { class: "adm-name" }, h("b", { text: a.name }), " ", h("span", { class: "badge " + (a.status === "helped" ? "ok" : a.status === "declined" ? "bad" : "wait"), text: ASTATUS[a.status] || a.status })),
+          h("p", { class: "muted" }, h("a", { href: "tel:" + String(a.phone).replace(/[^\d+]/g, ""), text: a.phone }),
+            wa ? " · " : null, wa ? h("a", { href: wa, target: "_blank", rel: "noopener noreferrer", text: "WhatsApp" }) : null),
+          h("p", { text: "Хочет помочь: " + (a.help || []).map(function (x) { return HELP[x] || x; }).join(", ") }),
+          h("p", { class: "muted", text: "Заявка от " + V.fmtDate(a.created_at) })),
+        h("div", { class: "adm-actions" }, sel, note,
+          h("button", { class: "acc-btn", type: "button", text: "Сохранить заметку", onclick: function () { patch(a, { admin_note: note.value.trim() || null }); } })));
+    }
+    function paintAl() {
+      V.clear(box);
+      var q = afilter.q.toLowerCase();
+      var list = alumni.filter(function (a) {
+        if (afilter.status !== "all" && a.status !== afilter.status) return false;
+        return !q || (a.name + " " + a.phone + " " + (a.admin_note || "")).toLowerCase().indexOf(q) >= 0;
+      });
+      if (!list.length) box.appendChild(h("li", { class: "muted", text: alumni.length ? "Ничего не найдено." : "Заявок пока нет." }));
+      list.forEach(function (a) { box.appendChild(item(a)); });
+    }
+    function csvAl() {
+      var rows = [["Имя", "Телефон", "Чем поможет", "Статус", "Заметка", "Дата"]].concat(alumni.map(function (a) {
+        return [a.name, a.phone, (a.help || []).map(function (x) { return HELP[x] || x; }).join(", "), ASTATUS[a.status] || a.status, a.admin_note || "", V.fmtDate(a.created_at)];
+      }));
+      var text = "\ufeff" + rows.map(function (r) { return r.map(function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = "vienna-ball-alumni.csv";
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    var search = h("input", { type: "search", placeholder: "Поиск: имя, телефон, заметка", "aria-label": "Поиск", value: afilter.q,
+      oninput: function () { afilter.q = search.value; paintAl(); } });
+    var fsel = h("select", { "aria-label": "Статус", onchange: function () { afilter.status = fsel.value; paintAl(); } },
+      [["all", "Все"]].concat(Object.keys(ASTATUS).map(function (k) { return [k, ASTATUS[k]]; })).map(function (o) {
+        return h("option", { value: o[0], selected: afilter.status === o[0], text: o[1] });
+      }));
+    paintAl();
+    return h("div", null, statsEl,
+      h("div", { class: "adm-tools" }, search, fsel,
+        h("button", { class: "acc-btn", type: "button", text: "Обновить", onclick: function () { loadAlumni().then(paint); } }),
+        h("button", { class: "acc-btn", type: "button", text: "Скачать Excel (CSV)", onclick: csvAl })),
+      box);
+  }
+
   /* ---------- настройки ---------- */
   var FIELDS = [
     ["registration_open", "Регистрация открыта", "bool"],
@@ -284,14 +361,14 @@
     stopScan();
     V.clear(app);
     var tabs = h("nav", { class: "acc-tabs adm-tabs", "aria-label": "Разделы админки" });
-    [["list", "Регистрации"], ["scan", "Вход на бал"], ["settings", "Настройки"]].forEach(function (t) {
+    [["list", "Регистрации"], ["alumni", "Выпускники"], ["scan", "Вход на бал"], ["settings", "Настройки"]].forEach(function (t) {
       tabs.appendChild(h("button", { type: "button", class: view === t[0] ? "on" : "", "aria-pressed": view === t[0] ? "true" : "false", text: t[1],
         onclick: function () { view = t[0]; paint(); } }));
     });
     app.appendChild(h("div", { class: "acc-top" }, h("p", { class: "acc-who" }, "Админ: ", h("b", { text: session.user.email })),
       h("button", { class: "acc-link", type: "button", text: "Выйти", onclick: function () { sb.auth.signOut(); } })));
     app.appendChild(tabs);
-    app.appendChild(view === "scan" ? scanView() : view === "settings" ? settingsView() : listView());
+    app.appendChild(view === "scan" ? scanView() : view === "settings" ? settingsView() : view === "alumni" ? alumniView() : listView());
   }
 
   var last = "none";
@@ -302,7 +379,7 @@
     setTimeout(function () {
       stopScan();
       V.clear(app);
-      if (!s) { V.login(app, { title: "Вход в админку", lead: "Только для министра экономики и финансов." }); return; }
+      if (!s) { V.login(app, { title: "Вход в админку", lead: "Только для министра экономики и финансов.", password: true }); return; }
       app.appendChild(h("p", { class: "acc-loading", text: "Проверяем доступ…" }));
       sb.rpc("is_admin").then(function (r) {
         if (r.error || r.data !== true) {
