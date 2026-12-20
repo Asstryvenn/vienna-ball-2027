@@ -1,6 +1,6 @@
 // Ссылка на Google Форму для пожертвований выпускников.
 // Вставьте сюда адрес формы, например "https://forms.gle/xxxxxxxx".
-var DONATION_FORM_URL = "https://forms.gle/uWZZ3GjtfWFfyUsj9";
+var DONATION_FORM_URL = "/zayavka/";
 
 (function () {
   var btn = document.getElementById("donate-btn");
@@ -8,6 +8,7 @@ var DONATION_FORM_URL = "https://forms.gle/uWZZ3GjtfWFfyUsj9";
   if (!btn) return;
   if (DONATION_FORM_URL) {
     btn.href = DONATION_FORM_URL;
+    if (DONATION_FORM_URL.charAt(0) === "/") { btn.removeAttribute("target"); if (note) note.textContent = "Откроется короткая заявка: имя, телефон и чем хотите помочь."; }
   } else {
     btn.removeAttribute("target");
     btn.setAttribute("aria-disabled", "true");

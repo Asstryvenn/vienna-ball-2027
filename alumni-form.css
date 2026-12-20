@@ -9,7 +9,7 @@
   display: grid;
   gap: 1.1rem;
 }
-.al-title { margin: 0; font-weight: 400; font-size: 1.4rem; color: #f3dfae; }
+.al-title { margin: 0; font-weight: 400; font-size: 1.4rem; line-height: 1.2; color: #f3dfae; }
 .al-field { display: grid; gap: 0.4rem; color: #f0dfe2; }
 .al-field span { font-size: 0.95rem; }
 .al-field input {

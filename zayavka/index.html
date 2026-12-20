@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Помочь Венскому балу 2027: заявка</title>
+  <meta name="description" content="Благотворительный Венский бал НИШ ЕМН Астана-Нура, 23 января 2027. Оставьте заявку, чтобы помочь балу деньгами, организацией или связями с компанией.">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <meta name="theme-color" content="#0d1330">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vienna Ball 2027">
+  <meta property="og:title" content="Помочь Венскому балу 2027">
+  <meta property="og:description" content="Оставьте заявку: деньгами, организацией или связями с компанией. С вами свяжется команда бала.">
+  <meta property="og:url" content="https://vienna-ball.xyz/zayavka/">
+  <meta property="og:image" content="https://vienna-ball.xyz/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/alumni-form.css?v=28">
+  <link rel="stylesheet" href="/zayavka.css?v=28">
+</head>
+<body>
+<main class="zv">
+  <section class="zv-ball" aria-labelledby="zv-h">
+    <a class="zv-mark" href="/">Vienna Ball</a>
+    <p class="zv-date">23 января 2027 · Астана</p>
+    <h1 id="zv-h">Благотворительный Венский бал <span>’27</span></h1>
+    <p class="zv-lede">Шестой бал студенческого совета НИШ ЕМН Астана-Нура: вальс, живая музыка, артисты и благотворительный аукцион.</p>
+    <ul class="zv-facts">
+      <li><b>400+</b><span class="l">гостей: ученики, выпускники, родители, учителя</span><span class="s">гостей</span></li>
+      <li><b>4 000 000 тнг</b><span class="l">цель сбора: на помощь фондам Астаны и организацию бала</span><span class="s">цель сбора</span></li>
+      <li><b>3,3 млн тнг</b><span class="l">собрали за прошлые балы</span><span class="s">за прошлые балы</span></li>
+    </ul>
+    <p class="zv-more"><a href="/alumni.html">Подробнее о бале для выпускников</a></p>
+  </section>
+
+  <section class="zv-side" aria-label="Заявка">
+    <form class="al-form zv-form" id="al-form" novalidate>
+      <h2 class="al-title">Хотите помочь балу?</h2>
+      <p class="zv-hint">Оставьте заявку, это минута. С вами лично свяжется кто-то из команды бала.</p>
+      <label class="al-field" for="al-name"><span>Имя и фамилия</span>
+        <input id="al-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Айгерим Сапарова"></label>
+      <label class="al-field" for="al-phone"><span>Телефон</span>
+        <input id="al-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="+7 700 000 00 00"></label>
+      <fieldset class="al-help">
+        <legend>Чем хотите помочь? Можно выбрать несколько</legend>
+        <label class="al-check"><input type="checkbox" name="help" value="money"><span>Деньгами</span></label>
+        <label class="al-check"><input type="checkbox" name="help" value="organization"><span>С организацией бала</span></label>
+        <label class="al-check"><input type="checkbox" name="help" value="company"><span>Связями с компанией</span></label>
+      </fieldset>
+      <p class="al-consent">Имена помогших укажем в списке спонсоров и на баннере бала, только с вашего согласия. Можно анонимно. <a href="/privacy.html">Конфиденциальность</a></p>
+      <button class="zv-btn al-submit" type="submit">Отправить заявку</button>
+      <p class="al-msg" id="al-msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+<script src="/config.js?v=28"></script>
+<script src="/alumni-form.js?v=28"></script>
+</body>
+</html>
