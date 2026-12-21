@@ -66,9 +66,14 @@
       } }, h("span", { class: "g-mark", "aria-hidden": "true", text: "G" }), "Войти через Google"));
     }
     if (opts.password) {
-      var pe = h("input", { type: "email", id: "acc-pemail", autocomplete: "username", required: true, maxlength: 120, placeholder: "you@example.com" });
-      var pp = h("input", { type: "password", id: "acc-pass", autocomplete: "current-password", required: true, maxlength: 72 });
-      var pbtn = h("button", { class: "acc-btn solid", type: "submit", text: "Войти" });
+      var pe = h("input", { type: "email", id: "acc-pemail", autocomplete: "username", required: true, maxlength: 120, placeholder: "name@gmail.com" });
+      var pp = h("input", { type: "password", id: "acc-pass", autocomplete: "current-password", required: true, maxlength: 72, placeholder: "Ваш пароль" });
+      var eye = h("button", { class: "acc-eye", type: "button", "aria-label": "Показать пароль", "aria-pressed": "false", text: "Показать", onclick: function () {
+        var show = pp.type === "password"; pp.type = show ? "text" : "password";
+        eye.textContent = show ? "Скрыть" : "Показать"; eye.setAttribute("aria-pressed", show ? "true" : "false");
+        eye.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+      } });
+      var pbtn = h("button", { class: "acc-btn solid acc-wide", type: "submit", text: "Войти в админку" });
       card.appendChild(h("form", { class: "acc-form", novalidate: true, onsubmit: function (ev) {
         ev.preventDefault();
         msg.textContent = "";
@@ -78,7 +83,7 @@
           pbtn.disabled = false;
           if (r.error) msg.textContent = /invalid login/i.test(r.error.message || "") ? "Неверная почта или пароль." : errText(r.error);
         });
-      } }, h("label", { for: "acc-pemail", text: "Почта" }), pe, h("label", { for: "acc-pass", text: "Пароль" }), pp, pbtn));
+      } }, h("label", { for: "acc-pemail", text: "Почта" }), pe, h("label", { for: "acc-pass", text: "Пароль" }), h("div", { class: "acc-pass" }, pp, eye), pbtn));
       card.appendChild(msg);
       box.appendChild(card);
       return;

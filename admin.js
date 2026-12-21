@@ -11,7 +11,7 @@
     return;
   }
 
-  var regs = [], settings = {}, alumni = [], alumniErr = null, view = "list", filter = { q: "", status: "all" }, afilter = { q: "", status: "all" };
+  var regs = [], settings = {}, alumni = [], alumniErr = null, view = "alumni", filter = { q: "", status: "all" }, afilter = { q: "", status: "all" };
   var stream = null, scanTimer = 0;
 
   function stopScan() {
@@ -36,6 +36,10 @@
       alumniErr = r.error || null;
       alumni = r.data || [];
     });
+  }
+
+  function intro(title, lines) {
+    return h("div", { class: "adm-intro" }, h("h2", { text: title }), lines.map(function (t) { return typeof t === "string" ? h("p", { text: t }) : t; }));
   }
 
   function badge(st) { return h("span", { class: "badge " + (st === "paid" ? "ok" : st === "cancelled" ? "bad" : "wait"), text: STATUS[st] || st }); }
@@ -157,7 +161,13 @@
       [["all", "Все"], ["pending", "Ожидают оплаты"], ["paid", "Оплачено"], ["cancelled", "Отменённые"]].map(function (o) {
         return h("option", { value: o[0], selected: filter.status === o[0], text: o[1] });
       }));
-    var wrap = h("div", null, statsBox,
+    var open = !!settings.registration_open;
+    var wrap = h("div", null,
+      intro("Регистрации учеников на бал", [
+        "Здесь ученики, которые зарегистрировались на бал в личном кабинете. Когда ученик оплатил билет, нажмите «Оплачено», и его QR-билет начнёт работать на входе.",
+        h("p", { class: "adm-flag " + (open ? "ok" : "wait"), text: open ? "Регистрация открыта: ученики могут записываться." : "Регистрация сейчас закрыта. Откройте её во вкладке «Настройки», когда начнётся продажа билетов." })
+      ]),
+      statsBox,
       h("div", { class: "adm-tools" }, search, sel,
         h("button", { class: "acc-btn", type: "button", text: "Обновить", onclick: function () { loadAll().then(paint); } }),
         h("button", { class: "acc-btn", type: "button", text: "Скачать Excel (CSV)", onclick: csv })),
@@ -258,19 +268,28 @@
       });
     }
     function item(a) {
-      var sel = h("select", { "aria-label": "Статус заявки", onchange: function () { patch(a, { status: sel.value }).then(function (x) { if (x) paint(); }); } },
+      var sel = h("select", { class: "adm-status", "aria-label": "Статус заявки", onchange: function () { patch(a, { status: sel.value }).then(function (x) { if (x) paint(); }); } },
         Object.keys(ASTATUS).map(function (k) { return h("option", { value: k, selected: a.status === k, text: ASTATUS[k] }); }));
-      var note = h("input", { type: "text", maxlength: 500, value: a.admin_note || "", placeholder: "Заметка: кто ведёт, о чём договорились", "aria-label": "Заметка" });
+      var note = h("input", { type: "text", maxlength: 500, value: a.admin_note || "", placeholder: "Например: ведёт Медина, обещал 50 000 тнг", "aria-label": "Заметка" });
+      var saved = h("span", { class: "adm-saved", role: "status" });
       var wa = waLink(a.phone);
-      return h("li", { class: "adm-row" },
-        h("div", { class: "adm-main" },
-          h("p", { class: "adm-name" }, h("b", { text: a.name }), " ", h("span", { class: "badge " + (a.status === "helped" ? "ok" : a.status === "declined" ? "bad" : "wait"), text: ASTATUS[a.status] || a.status })),
-          h("p", { class: "muted" }, h("a", { href: "tel:" + String(a.phone).replace(/[^\d+]/g, ""), text: a.phone }),
-            wa ? " · " : null, wa ? h("a", { href: wa, target: "_blank", rel: "noopener noreferrer", text: "WhatsApp" }) : null),
-          h("p", { text: "Хочет помочь: " + (a.help || []).map(function (x) { return HELP[x] || x; }).join(", ") }),
-          h("p", { class: "muted", text: "Заявка от " + V.fmtDate(a.created_at) })),
-        h("div", { class: "adm-actions" }, sel, note,
-          h("button", { class: "acc-btn", type: "button", text: "Сохранить заметку", onclick: function () { patch(a, { admin_note: note.value.trim() || null }); } })));
+      var tel = "tel:" + String(a.phone).replace(/[^\d+]/g, "");
+      return h("li", { class: "adm-row al-row" },
+        h("div", { class: "al-head" },
+          h("div", null,
+            h("p", { class: "al-name", text: a.name }),
+            h("p", { class: "muted", text: "Заявка от " + V.fmtDate(a.created_at) })),
+          h("span", { class: "badge " + (a.status === "helped" ? "ok" : a.status === "declined" ? "bad" : "wait"), text: ASTATUS[a.status] || a.status })),
+        h("p", { class: "al-chips" }, (a.help || []).map(function (x) { return h("span", { class: "chip", text: HELP[x] || x }); })),
+        h("div", { class: "al-contact" },
+          h("a", { class: "acc-btn solid", href: tel, text: "Позвонить " + a.phone }),
+          wa ? h("a", { class: "acc-btn", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Написать в WhatsApp" }) : null),
+        h("div", { class: "al-manage" },
+          h("label", { class: "acc-field" }, h("span", { text: "Статус" }), sel),
+          h("label", { class: "acc-field al-note" }, h("span", { text: "Заметка для команды" }), note),
+          h("button", { class: "acc-btn", type: "button", text: "Сохранить заметку", onclick: function () {
+            patch(a, { admin_note: note.value.trim() || null }).then(function (x) { if (x) { saved.textContent = "Сохранено"; setTimeout(function () { saved.textContent = ""; }, 2500); } });
+          } }), saved));
     }
     function paintAl() {
       V.clear(box);
@@ -279,7 +298,8 @@
         if (afilter.status !== "all" && a.status !== afilter.status) return false;
         return !q || (a.name + " " + a.phone + " " + (a.admin_note || "")).toLowerCase().indexOf(q) >= 0;
       });
-      if (!list.length) box.appendChild(h("li", { class: "muted", text: alumni.length ? "Ничего не найдено." : "Заявок пока нет." }));
+      if (!list.length) box.appendChild(h("li", { class: "adm-empty" }, alumni.length ? "Ничего не найдено. Измените поиск или статус." :
+        "Заявок пока нет. Отправьте выпускникам ссылку на форму: vienna-ball.xyz/zayavka/"));
       list.forEach(function (a) { box.appendChild(item(a)); });
     }
     function csvAl() {
@@ -297,7 +317,17 @@
         return h("option", { value: o[0], selected: afilter.status === o[0], text: o[1] });
       }));
     paintAl();
-    return h("div", null, statsEl,
+    var link = "https://vienna-ball.xyz/zayavka/";
+    var copied = h("span", { class: "adm-saved", role: "status" });
+    return h("div", null,
+      intro("Заявки выпускников", [
+        "Сюда приходят заявки с формы на сайте. Позвоните или напишите человеку, потом поменяйте статус и оставьте заметку, кто ведёт и о чём договорились.",
+        h("p", { class: "adm-link" }, "Ссылка на форму: ", h("b", { text: link }), " ",
+          h("button", { class: "acc-link", type: "button", text: "Скопировать", onclick: function () {
+            (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { copied.textContent = "Скопировано"; }, function () { copied.textContent = "Скопируйте вручную"; });
+          } }), " ", copied)
+      ]),
+      statsEl,
       h("div", { class: "adm-tools" }, search, fsel,
         h("button", { class: "acc-btn", type: "button", text: "Обновить", onclick: function () { loadAlumni().then(paint); } }),
         h("button", { class: "acc-btn", type: "button", text: "Скачать Excel (CSV)", onclick: csvAl })),
@@ -361,11 +391,12 @@
     stopScan();
     V.clear(app);
     var tabs = h("nav", { class: "acc-tabs adm-tabs", "aria-label": "Разделы админки" });
-    [["list", "Регистрации"], ["alumni", "Выпускники"], ["scan", "Вход на бал"], ["settings", "Настройки"]].forEach(function (t) {
+    var newAl = alumni.filter(function (a) { return a.status === "new"; }).length;
+    [["alumni", "Выпускники" + (newAl ? " · " + newAl + " новых" : "")], ["list", "Регистрации на бал" + (regs.length ? " · " + regs.length : "")], ["scan", "Вход на бал (QR)"], ["settings", "Настройки"]].forEach(function (t) {
       tabs.appendChild(h("button", { type: "button", class: view === t[0] ? "on" : "", "aria-pressed": view === t[0] ? "true" : "false", text: t[1],
         onclick: function () { view = t[0]; paint(); } }));
     });
-    app.appendChild(h("div", { class: "acc-top" }, h("p", { class: "acc-who" }, "Админ: ", h("b", { text: session.user.email })),
+    app.appendChild(h("div", { class: "acc-top" }, h("p", { class: "acc-who" }, "Вы вошли как ", h("b", { text: session.user.email })),
       h("button", { class: "acc-link", type: "button", text: "Выйти", onclick: function () { sb.auth.signOut(); } })));
     app.appendChild(tabs);
     app.appendChild(view === "scan" ? scanView() : view === "settings" ? settingsView() : view === "alumni" ? alumniView() : listView());
