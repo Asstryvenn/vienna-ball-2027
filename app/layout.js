@@ -12,7 +12,7 @@ export const metadata = {
   metadataBase: new URL(SITE()), applicationName: site.name, icons: { icon: '/icon.svg' },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined, yandex: process.env.YANDEX_VERIFICATION || undefined },
 };
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#0f1213' }] };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b1029', colorScheme: 'dark' };
 
 export default async function Layout({ children }) {
   const [{ l, t }, user, { theme, consent }, s] = await Promise.all([words(), viewer(), look(), settings()]);

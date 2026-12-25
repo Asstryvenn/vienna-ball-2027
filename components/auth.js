@@ -6,7 +6,7 @@ import { site } from '@/config/site.js';
 import { fill } from '@/config/text.js';
 import { Again, Btn, CodeInput, Field, GoogleMark, useCall, useSite, useWait } from './ui.js';
 
-const Card = ({ title, sub, children }) => <div className="auth"><h1>{title}</h1>{sub && <p className="mute">{sub}</p>}{children}</div>;
+const Card = ({ title, sub, children }) => <div className="auth"><header><h1>{title}</h1>{sub && <p>{sub}</p>}</header>{children}</div>;
 const good = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 /* sends a form: checks, shows the error under the right field, opens the next screen */
 function useForm(path, need) {
@@ -39,7 +39,7 @@ export function Signup({ on }) {
   const { t, to } = useSite(), { send, busy, e } = useForm('/auth/register', ['email', 'strong', 'agree']), [a, b, c] = t.auth.agree.split(/\{terms\}|\{privacy\}/), docs = [<Link key="t" href={to('/terms')} target="_blank">{t.auth.terms}</Link>, <Link key="p" href={to('/privacy')} target="_blank">{t.auth.privacy}</Link>];
   if (!on.open) return <Card title={t.auth.signup} sub={t.auth.closed}><p className="alt"><Link href={to('/login')}>{t.nav.login}</Link></p></Card>;
   return <Card title={t.auth.signup}>{!on.google && !on.mail && <p className="mute">{t.auth.off}</p>}<Google on={on.google} both={on.mail} />
-    {on.mail && <form onSubmit={send} noValidate><Field label={t.auth.name} name="name" autoComplete="given-name" maxLength={40} /><Field label={t.auth.email} name="email" type="email" autoComplete="email" error={e.email} /><Field label={t.auth.password} name="password" type="password" autoComplete="new-password" hint={t.auth.hint} error={e.password} />
+    {on.mail && <form onSubmit={send} noValidate><Field label={t.auth.name} name="name" autoComplete="given-name" maxLength={40} /><Field label={t.auth.email} name="email" type="email" autoComplete="email" error={e.email} /><Field label={t.auth.password} name="password" type="password" autoComplete="new-password" placeholder={t.auth.hint} error={e.password} />
       <label className="tick"><input type="checkbox" name="agree" aria-invalid={!!e.agree} /><span>{a}{docs[0]}{b}{docs[1]}{c}</span></label><Bad s={e.agree || e.form} /><Btn busy={busy} className="main wide-b">{t.home.start}</Btn></form>}
     {on.google && <p className="mute small">{t.auth.google2}{!on.mail && <> {docs[0]}, {docs[1]}</>}</p>}<p className="alt">{t.auth.have} <Link href={to('/login')}>{t.nav.login}</Link></p></Card>;
 }
@@ -48,17 +48,20 @@ export function Reset({ on }) {
   return <Card title={t.auth.reset} sub={on.mail ? t.auth.resetHint : t.auth.off}>{on.mail && <form onSubmit={send} noValidate><Field label={t.auth.email} name="email" type="email" autoComplete="email" error={e.email} /><Bad s={e.form} /><Btn busy={busy} className="main wide-b">{t.auth.next}</Btn></form>}<p className="alt"><Link href={to('/login')}>{t.nav.login}</Link></p></Card>;
 }
 export function Code() {
-  const { t, to, say } = useSite(), api = useCall(), go = useRouter(), [i, setI] = useState(null), [bad, setBad] = useState(''), [n, setN] = useState(0), [busy, setBusy] = useState(false), [wait, setWait] = useWait();
+  const { t, to, say } = useSite(), api = useCall(), go = useRouter(), [i, setI] = useState(null), [bad, setBad] = useState(''), [n, setN] = useState(0), [busy, setBusy] = useState(false), [v, setV] = useState(''), [wait, setWait] = useWait();
   useEffect(() => { api('GET', '/auth/otp').then(r => { if (r.error) return setBad(r.error); setI(r); setWait(r.wait); }); }, [api, setWait]);
   const done = async code => {
+    if (busy) return;
     setBusy(true); setBad(''); const r = await api('POST', '/auth/otp/verify', { code });
     if (r.error) { setBusy(false); setBad(r.error); return setN(x => x + 1); }
     go.replace(to(r.next === 'password' ? '/new-password' : site.afterLogin)); go.refresh();
   };
   const again = async () => { setBad(''); const r = await api('POST', '/auth/otp/send'); if (r.wait) setWait(r.wait); if (r.error) setBad(r.error); else say(t.auth.resent); };
-  return <Card title={t.auth.code} sub={!i ? '\u00a0' : i.email ? fill(t.auth.sent, { email: i.email }) : t.auth.sentReset}><CodeInput onDone={done} bad={n} busy={busy} /><Bad s={bad} /><p className="alt"><Again wait={wait} go={again} /></p><p className="mute small">{t.auth.spam} <Link href={to('/login')}>{t.auth.back}</Link></p></Card>;
+  return <Card title={t.auth.code} sub={!i ? '\u00a0' : i.email ? fill(t.auth.sent, { email: i.email }) : t.auth.sentReset}>
+    <form onSubmit={e => { e.preventDefault(); if (v.length === 6) done(v); }} noValidate><CodeInput onDone={done} onChange={setV} bad={n} busy={busy} /><Bad s={bad} /><Btn busy={busy} disabled={v.length < 6} className="main wide-b">{t.auth.confirm}</Btn></form>
+    <div className="end2"><Again wait={wait} go={again} /><Link href={to('/login')}>{t.auth.other}</Link></div></Card>;
 }
 export function NewPassword() {
   const { t } = useSite(), { send, busy, e } = useForm('/auth/password', ['strong']);
-  return <Card title={t.auth.fresh}><form onSubmit={send} noValidate><Field label={t.auth.password} name="password" type="password" autoComplete="new-password" hint={t.auth.hint} error={e.password} autoFocus /><Bad s={e.form} /><Btn busy={busy} className="main wide-b">{t.auth.save}</Btn></form></Card>;
+  return <Card title={t.auth.fresh}><form onSubmit={send} noValidate><Field label={t.auth.password} name="password" type="password" autoComplete="new-password" placeholder={t.auth.hint} error={e.password} autoFocus /><Bad s={e.form} /><Btn busy={busy} className="main wide-b">{t.auth.save}</Btn></form></Card>;
 }

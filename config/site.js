@@ -20,7 +20,7 @@ export const site = {
   analytics: '',
   afterLogin: '/account',
   /* colours for emails and the icon. Same as in app/globals.css, but plain hex */
-  mail: { accent: '#0d1330', soft: '#e4e5e8', ink: '#14181A', bg: '#F4F6F5' },
+  mail: { accent: '#d3ac63', soft: '#0b1029', ink: '#ece7dc', bg: '#0b1029', card: '#121937', mute: '#959cba' },
 };
 /* [English, Russian, Kazakh] or one string for all */
 export const pick = (v, l) => (Array.isArray(v) ? v[['en', 'ru', 'kk'].indexOf(l)] || v[0] : v);

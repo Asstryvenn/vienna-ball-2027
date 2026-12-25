@@ -39,9 +39,10 @@ export function Dialog({ open, close, title, children, className = '' }) {
 }
 
 /* six separate boxes for the emailed code: paste, SMS-style autofill and backspace work */
-export function CodeInput({ onDone, bad, busy }) {
-  const { t } = useSite(), [v, setV] = useState(Array(6).fill('')), box = useRef([]);
-  useEffect(() => { if (bad) { setV(Array(6).fill('')); box.current[0]?.focus(); } }, [bad]);
+export function CodeInput({ onDone, onChange, bad, busy }) {
+  const { t } = useSite(), [v, set] = useState(Array(6).fill('')), box = useRef([]);
+  const setV = n => { set(n); onChange?.(n.join('')); };
+  useEffect(() => { if (bad) { setV(Array(6).fill('')); box.current[0]?.focus(); } }, [bad]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current[0]?.focus(); }, []);
   const put = (i, s) => {
     const d = s.replace(/\D/g, ''); if (!d) return;

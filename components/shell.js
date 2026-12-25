@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { site } from '@/config/site.js';
 import { text } from '@/config/text.js';
 import { Consent } from './consent.js';
-import { Dialog, Icon, Seg, Site, call, useSite } from './ui.js';
+import { Dialog, Icon, Site, call, useSite } from './ui.js';
 
 const LANGS = site.languages, year = 31536000;
 export const remember = (k, v) => { document.cookie = `${k}=${v};path=/;max-age=${year};samesite=lax${location.protocol === 'https:' ? ';secure' : ''}`; };
@@ -29,7 +29,7 @@ export function Shell({ l, t, user, theme, consent, docs, notice, children }) {
     {notice && <p className="notice">{notice}</p>}
     <header className="top"><Link className="brand" href={href(l, '/')}>{site.name}</Link>
       <nav className="wide" aria-label={t.nav.menu}>{main.map(([h, x]) => <Link key={h} href={h} aria-current={cur(h)}>{x}</Link>)}</nav>
-      <div className="end"><button className="ico only-wide" onClick={() => setOpen('find')} aria-label={t.nav.search}><Icon n="search" /></button>
+      <div className="end">
         <div className="wide">{you.map(([h, x]) => <Link key={h} href={h} aria-current={cur(h)}>{x}</Link>)}</div>
         {!user && <Link className="btn main small" href={href(l, '/signup')}>{t.nav.signup}</Link>}
         <button className="ico thin" onClick={() => setOpen('menu')} aria-label={t.nav.menu} aria-expanded={open === 'menu'}><Icon n="menu" /></button></div>
@@ -46,11 +46,10 @@ export function Shell({ l, t, user, theme, consent, docs, notice, children }) {
 }
 /* language and theme. The theme is a cookie, so the page comes from the server already in the right colours */
 export function Looks({ l, t, theme, here }) {
-  const [th, setTh] = useState(theme), { user } = useSite();
-  useEffect(() => { document.documentElement.dataset.theme = th; }, [th]);
+  const { user } = useSite();
   return <div className="looks">
     {LANGS.length > 1 && <nav className="langs" aria-label={t.nav.language}>{LANGS.map(x => <a key={x} href={href(x, here)} hrefLang={x} lang={x} aria-current={x === l ? 'true' : undefined} onClick={() => user && call(t, 'PATCH', '/me', { lang: x })}>{text(x).langName}</a>)}</nav>}
-    <Seg label={t.nav.theme} value={th} set={x => { remember('theme', x); setTh(x); }} items={[['system', t.nav.system], ['light', t.nav.light], ['dark', t.nav.dark]]} /></div>;
+    </div>;
 }
 /* Cmd+K. Give it the project's own things too: products, lessons, places */
 function Find({ t, items }) {
