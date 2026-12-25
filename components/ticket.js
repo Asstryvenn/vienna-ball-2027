@@ -2,33 +2,50 @@
 import { useEffect, useState } from 'react';
 import { Btn, Field, Switch, useCall, useSite } from './ui.js';
 
-/* Vienna Ball in the student's account: registration, payment, QR tickets, where and when */
+/* how many days are left; Russian needs three word forms */
+const days = (iso, b) => {
+  if (!iso) return null;
+  const n = Math.ceil((new Date(iso + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
+  if (isNaN(n) || n < 0) return null;
+  if (n === 0) return { n: '', w: b.today };
+  const m10 = n % 10, m100 = n % 100, w = m10 === 1 && m100 !== 11 ? b.left1 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b.left2 : b.left5;
+  return { n, w };
+};
+const Ornament = () => <svg className="orn" width="120" height="14" viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7h48M72 7h48" stroke="currentColor" strokeWidth="1" /><path d="M60 1l6 6-6 6-6-6z" fill="none" stroke="currentColor" strokeWidth="1" /><circle cx="60" cy="7" r="1.6" fill="currentColor" /></svg>;
+const IC = { date: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', time: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', dress: 'M9 3l3 3 3-3M9 3L5 7l3 2-2 12h12l-2-12 3-2-4-4', price: 'M4 7h16v10H4zM8 12h.01M16 12h.01M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', venue: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' };
+const Ic = ({ n }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[n]} /></svg>;
+
+/* Vienna Ball in the student's account: an invitation card with the countdown, registration, payment and QR tickets, then where and when */
 export function Ticket() {
   const { t, say } = useSite(), b = t.ball, api = useCall(), [d, setD] = useState(null), [edit, setEdit] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   useEffect(() => { let on = true; api('GET', '/ticket').then(r => on && setD(r)); return () => { on = false; }; }, [api]);
-  if (!d) return <section className="part"><h2>{b.title}</h2><div className="skel" aria-label={t.sys.loading}><i /><i /></div></section>;
+  if (!d) return <section className="invite"><div className="skel" aria-label={t.sys.loading}><i /><i /></div></section>;
   if (d.error) return null;
   const submit = async (method, x) => { setBusy(true); setErr(''); const r = await api(method, '/ticket', x); setBusy(false); if (r.error) return setErr(r.error); setD(r); setEdit(false); say(method === 'POST' ? b.done : t.acc.saved); };
-  const r = d.reg, i = d.info || {};
-  return <section className="part ticket">
-    <h2>{b.title}</h2>
-    {!r && !d.open && <div className="fact"><span>{b.soon}<small>{b.soonHint}</small></span></div>}
-    {!r && d.open && <RegForm b={b} busy={busy} err={err} onSend={x => submit('POST', x)} first />}
-    {r && <>
-      <div className="fact"><span>{r.first_name} {r.last_name}, {r.grade}<small>{r.has_pair ? `${b.pair}: ${r.pair_name}, ${r.pair_school}` : r.phone}</small></span><b className={'pill ' + r.status}>{b[r.status]}</b></div>
-      {r.status === 'pending' && !edit && <div className="row"><button className="btn" onClick={() => setEdit(true)}>{b.edit}</button></div>}
-      {edit && <RegForm b={b} busy={busy} err={err} init={r} onSend={x => submit('PATCH', x)} />}
-      {r.status === 'pending' && i.payment_info && <div className="card2"><h3>{b.pay}</h3>{i.price && <p><b>{b.price}:</b> {i.price}</p>}<p className="pre">{i.payment_info}</p></div>}
-      {r.status === 'paid' ? <div className="qrs">
-        <figure><img src={r.qr} alt={b.ticket} width="220" height="220" /><figcaption>{b.ticket}: {r.first_name} {r.last_name}</figcaption></figure>
-        {r.pair_qr && <figure><img src={r.pair_qr} alt={b.pairTicket} width="220" height="220" /><figcaption>{b.pairTicket}: {r.pair_name}</figcaption></figure>}
-        {i.ticket_note && <p className="mute small">{i.ticket_note}</p>}
-      </div> : r.status === 'pending' && <p className="mute">{b.ticketWait}</p>}
-    </>}
-    {(i.date_text || i.venue || i.dress_code) && <div className="card2"><h3>{b.where}</h3><dl className="dl">
-      {[[b.date, i.date_text], [b.time, i.time_text], [b.venue, i.venue], [b.address, i.address], [b.price, r ? '' : i.price], [b.dress, i.dress_code]].filter(x => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="pre">{v}</dd></div>)}
-    </dl>{i.map_url && <a className="btn small" href={i.map_url} target="_blank" rel="noopener noreferrer">{b.map}</a>}{i.schedule && <><h3>{b.program}</h3><p className="pre">{i.schedule}</p></>}</div>}
-  </section>;
+  const r = d.reg, i = d.info || {}, left = days(i.ball_date, b);
+  const facts = [['date', b.date, i.date_text], ['time', b.time, i.time_text], ['venue', b.venue, i.venue], ['price', b.price, r ? '' : i.price], ['dress', b.dress, i.dress_code]].filter(x => x[2]);
+  return <>
+    <section className="invite" aria-label={b.invite}>
+      <p className="kicker">{b.invite}</p>
+      {left ? <p className="count"><b>{left.n}</b><span>{left.w}</span></p> : i.date_text && <p className="count"><span>{i.date_text}</span></p>}
+      <Ornament />
+      {!r && !d.open && <div className="soon"><h2>{b.soon}</h2><p>{b.soonHint}</p></div>}
+      {!r && d.open && <div className="soon"><h2>{b.reg}</h2></div>}
+      {r && <div className="who"><h2>{r.first_name} {r.last_name}</h2><p>{r.grade}{r.has_pair && <> &amp; {r.pair_name}</>}</p><b className={'pill ' + r.status}>{b[r.status]}</b></div>}
+      {r && r.status === 'paid' && <div className="qrs">
+        <figure><img src={r.qr} alt={b.ticket} width="200" height="200" /><figcaption>{b.ticket}</figcaption></figure>
+        {r.pair_qr && <figure><img src={r.pair_qr} alt={b.pairTicket} width="200" height="200" /><figcaption>{b.pairTicket}: {r.pair_name}</figcaption></figure>}
+      </div>}
+      {r && r.status === 'paid' && i.ticket_note && <p className="note">{i.ticket_note}</p>}
+      {r && r.status === 'pending' && <p className="note">{b.ticketWait}</p>}
+    </section>
+    {!r && d.open && <section className="part"><RegForm b={b} busy={busy} err={err} onSend={x => submit('POST', x)} first /></section>}
+    {r && r.status === 'pending' && i.payment_info && <section className="part"><h2>{b.pay}</h2>{i.price && <p><b>{b.price}:</b> {i.price}</p>}<p className="pre">{i.payment_info}</p></section>}
+    {r && r.status === 'pending' && <section className="part">{edit ? <RegForm b={b} busy={busy} err={err} init={r} onSend={x => submit('PATCH', x)} /> : <div className="row"><button className="btn" onClick={() => setEdit(true)}>{b.edit}</button></div>}</section>}
+    {facts.length > 0 && <section className="facts" aria-label={b.where}>{facts.map(([k, l, v]) => <div key={k}><Ic n={k} /><span>{l}</span><p className="pre">{v}</p></div>)}
+      {i.map_url && <a className="fact-link" href={i.map_url} target="_blank" rel="noopener noreferrer"><Ic n="venue" /><span>{b.map}</span></a>}</section>}
+    {i.schedule && <section className="part"><h2>{b.program}</h2><p className="pre">{i.schedule}</p></section>}
+  </>;
 }
 
 function RegForm({ b, busy, err, init = {}, onSend, first }) {

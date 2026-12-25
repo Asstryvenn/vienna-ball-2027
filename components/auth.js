@@ -6,7 +6,9 @@ import { site } from '@/config/site.js';
 import { fill } from '@/config/text.js';
 import { Again, Btn, CodeInput, Field, GoogleMark, useCall, useSite, useWait } from './ui.js';
 
-const Card = ({ title, sub, children }) => <div className="auth"><header><h1>{title}</h1>{sub && <p>{sub}</p>}</header>{children}</div>;
+/* the photo of the last ball beside every sign-in form */
+function Art() { const { t } = useSite(); return <aside className="art" aria-hidden="true"><img src="/img/waltz-night.jpg" alt="" /><div><b>{site.name}</b><span>{t.auth.art}</span></div></aside>; }
+const Card = ({ title, sub, children }) => <div className="split"><Art /><div className="auth"><header><h1>{title}</h1>{sub && <p>{sub}</p>}</header>{children}</div></div>;
 const good = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 /* sends a form: checks, shows the error under the right field, opens the next screen */
 function useForm(path, need) {
