@@ -1,3 +1,12 @@
 .DS_Store
 _og.html
 .claude/
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+.vercel
+*.pem
+*.tsbuildinfo
+next-env.d.ts

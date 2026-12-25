@@ -1,0 +1,2 @@
+/* made-up values for the test server only */
+export const env = F => ({ ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', SITE_URL: 'https://site.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsec', GOOGLE_TOKEN_URL: F + '/token', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Site <no-reply@site.test>', CRON_SECRET: 'cron', SUPPORT_EMAIL: 'team@site.test', ADMIN_EMAILS: 'boss@b.co' });
