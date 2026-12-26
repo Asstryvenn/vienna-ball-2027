@@ -9,7 +9,7 @@ import { langOf } from '@/lib/lang.js';
 export const POST = route(async req => {
   const email = mail((await body(req, 1000)).email);
   if (!email) return fail('email');
-  if (await over('rst:' + ipOf(req), 12, 3600)) return fail('many', 429);
+  if (await over('rst:' + ipOf(req), 60, 3600)) return fail('many', 429);
   const p = await byEmail(email);
   if (p) try { await issue(p.id, email, 'reset', langOf(req)); } catch (e) { console.error(e); }
   await setPre(p?.id || '', 'reset');

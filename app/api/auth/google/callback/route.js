@@ -4,9 +4,7 @@ import { route } from '@/lib/http.js';
 import { SITE } from '@/lib/env.js';
 import { finish } from '@/lib/google.js';
 import { admin, ok, byEmail, patch } from '@/lib/db.js';
-import { open, same, setPre, setSession } from '@/lib/session.js';
-import { issue } from '@/lib/otp.js';
-import { mailOn } from '@/lib/mail.js';
+import { open, same, setSession } from '@/lib/session.js';
 import { settings } from '@/lib/settings.js';
 import { okLang, href } from '@/lib/lang.js';
 import { site } from '@/config/site.js';
@@ -32,10 +30,8 @@ export const GET = route(async req => {
       ok(await admin().auth.admin.updateUserById(id, { password: randomBytes(32).toString('base64url') }));
       await patch(id, { email_verified: true, name: g.name || old.name });
     }
-    /* everyone gets an emailed code. Until email is connected there is nothing to send it with */
-    if (!mailOn()) { await setSession(id); return go(site.afterLogin); }
-    try { await issue(id, g.email, 'login', l); } catch (e) { console.error(e); return back('mail'); }
-    await setPre(id, 'login');
-    return go('/code');
+    /* Google has already proved the address: straight in, no emailed code */
+    await setSession(id);
+    return go(site.afterLogin);
   } catch (e) { console.error(e); return back('google'); }
 });
