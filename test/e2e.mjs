@@ -75,7 +75,7 @@ try {
   { const x = new C(), al = o => x.f('POST', '/alumni', { name: 'Айгерим Сапарова', phone: '+7 701 234 56 78', help: ['money', 'hack'], ...o });
     t('alumni: application', (await al({})).ok && T.alumni_requests.length === 1 && JSON.stringify(T.alumni_requests[0].help) === '["money"]' && T.alumni_requests[0].status === 'new');
     t('alumni: checks', (await al({ phone: '123' })).error === 'phone' && (await al({ help: [] })).error === 'help' && (await al({ name: 'a' })).error === 'fields' && (await al({ status: 'helped', admin_note: 'x' })).ok && T.alumni_requests.every(r => r.status === 'new' && !r.admin_note));
-    for (let i = 0; i < 4; i++) await al({}); t('alumni: limit per device', (await al({})).s === 429);
+    for (let i = 0; i < 29; i++) await al({}); t('alumni: limit per device', (await al({})).s === 429);
     t('alumni: team is told', mails.some(m => m.to[0] === 'team@site.test' && /Айгерим/.test(m.subject))); }
   { const st = new C(); old(); await st.f('POST', '/auth/register', { email: 'st@b.co', password: 'Panda-2026', agree: true });
     const form = { first_name: 'Аружан', last_name: 'Ким', grade: '11А', phone: '+7 700 111 22 33', has_pair: true, pair_name: 'Данияр', pair_school: 'НИШ ФМН', parent_consent: true, status: 'paid', ticket_code: '00000000-0000-0000-0000-000000000000' };
